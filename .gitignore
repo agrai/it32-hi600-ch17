@@ -1,0 +1,14 @@
+inputs/
+dist/
+*.bin
+*.zip
+*.log
+*.hex
+*.elf
+*.candidate
+__pycache__/
+*.pyc
+.venv/
+.env*
+.vscode/
+.idea/
