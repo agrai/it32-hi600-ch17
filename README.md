@@ -6,6 +6,26 @@
 
 **新增实验**　[X5O / X5N 分离调功与 Q4O 三灯中继](EXPERIMENTS.md)。Q4O 在 CH17 的调功仍未解决，中继在 1/200 秒有半幅受光反馈。下文记录默认混闪版。
 
+## 普通版 iT32 Multi R42 实验版
+
+仅适用于普通版 iT32 V1.18，不可用于 iT32R。此版本将 CH17 混闪与分组、X5O 和 X5N 分离调功、RX CH32 中继 Test4 移植到 R42。具体频道和限制见[实验说明](EXPERIMENTS.md)。Hi600 和 Q4O 沿用原有配套版本。
+
+1. 按下文「从源码构建」准备旧版 iT32 和 Hi600 两个输入。脚本会在内存中重建 Test4 作为对照，不需要 R37。
+2. 另从[上游 R42 发布页](https://github.com/ggssghatsys-beep/godox-low-power-firmware/releases/tag/multi-link-r42-20261227)取得普通版 iT32_V1.18.bin，另存为 `inputs/iT32_R42.bin`。保留原输入，遵守上游使用条款。
+3. 在仓库根目录运行以下命令。脚本仅生成本地文件，不连接设备。
+
+```shell
+python -m pip install -r requirements.txt
+python build_r42.py
+```
+
+| 文件 | SHA-256 |
+| --- | --- |
+| inputs/iT32_R42.bin | 7f6672a1cfa42cf86b8162e8e80158dd43e6243e2f35bcfc111a5ed4e427ee4b |
+| dist/r42/iT32_V1.18.bin | 08f65b3db57d2999ed2ebe3fb8e1347c2bb7703a5c63bd483869a24f36642c44 |
+
+脚本在 R42 的底座镜像上重新应用补丁，将 X5N 的扩展代码移出上游新增代码区。离线模拟通过了 50 轮中继、808 次功率发送、分组开关和两款底座的升级传输。**尚未实机验证**，不保证快门同步或升级成功。底座装回后可能自动更新，更新期间勿断电或分离。原有 `build.py` 和 `build_relay.py` 仍生成各自的旧版。
+
 ## 默认混闪版实拍记录
 
 松下 S5M2X，机械快门单张 1/60 秒。普通版 iT32 运行 V5，Hi600 运行 V4。AD200Pro II 和 Q4O 无需改动。TEST 双灯引闪、同一张照片双灯受光、独立调节功率和单独关闭分组均通过。

@@ -128,9 +128,9 @@ def check_lamp(hi,step):
     run(ch=16);run(ch=18);run(mode=0);run(role=0)
     print('1468 relative checks passed')
 
-def add_buttons(image,nik,source,channel,frame,read,write,fifo_fn,strobe,delay_fn):
+def add_buttons(image,nik,source,channel,frame,read,write,fifo_fn,strobe,delay_fn,r42=False):
  mode=0x2000014a if nik else 0x20000193
- addr=B+(0x9600 if nik else 0x9200)
+ addr=B+((0x9a00 if r42 else 0x9600) if nik else 0x9200)
  site=B+(0x78a6 if nik else 0x6dc2)
  # Preserve TX GPIO state until both packets have been transmitted.
  prefix=f"""

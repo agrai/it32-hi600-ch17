@@ -8,16 +8,16 @@ data=__import__('build').build()
 assert sha256(data).hexdigest()=='75437b1d168ac92ac632a27d821278082447eb21000f483139fac4157b72012b'
 B=0x8000000
 packet=short(2)
-def patch(nik):
+def patch(nik, data=data, *, r42=False):
  off=0xa0000 if nik else 0xb0000
  z=data[off:off+32768]
  if nik:
-    assert sha256(z).hexdigest()=='398b690963f09bd4f668ab0fa32afcf1f7d0fdf10501036925a5531896181419'
+    if not r42: assert sha256(z).hexdigest()=='398b690963f09bd4f668ab0fa32afcf1f7d0fdf10501036925a5531896181419'
     channel,frame,entry,test_pc,shot_pc=0x2000013c,0x20000189,0x5c44,0x2f68,0x2c94
     read,write,fifo_fn,strobe,delay_fn=0x8928,0x89b2,0x89a4,0x8a70,0x8758
-    hook,stub=B+0x794e,B+0x9400
+    hook,stub=B+0x794e,B+(0x9800 if r42 else 0x9400)
  else:
-    assert sha256(z).hexdigest()=='39974ef7f121315102a4d0a2f8627a63db1889c32682555518db90eae987847c'
+    if not r42: assert sha256(z).hexdigest()=='39974ef7f121315102a4d0a2f8627a63db1889c32682555518db90eae987847c'
     channel,frame,entry,test_pc,shot_pc=0x20000184,0x200001d9,0x5c78,0x30ea,0x2df4
     read,write,fifo_fn,strobe,delay_fn=0x846c,0x84f6,0x84e8,0x85b4,0x829a
     hook,stub=B+0x6df6,B+0x9000
@@ -116,7 +116,8 @@ settings:
  image[a:a+4]=d.asm(f'bl {stub}',hook)
  image[b:b+len(code)]=code
  if nik:
-    fast=B+0x9500
+    offset=0x7900 if r42 else 0x7500
+    fast=B+0x2000+offset
     extra=d.asm(f"""
         ldr r1,flag
         movs r0,#0
@@ -127,11 +128,11 @@ settings:
         flag: .word 0x2000013e
     """,fast)
     assert z[0x58da:0x58de].hex()=='ac610249'
-    assert image[0x7500:0x7500+len(extra)]==b'\xff'*len(extra)
+    assert image[offset:offset+len(extra)]==b'\xff'*len(extra)
     image[0x58da:0x58de]=d.asm(f'bl {fast}',B+0x78da)
-    image[0x7500:0x7500+len(extra)]=extra
+    image[offset:offset+len(extra)]=extra
  from x5relative import add_buttons
- add_buttons(image,nik,source,channel,frame,read,write,fifo_fn,strobe,delay_fn)
+ add_buttons(image,nik,source,channel,frame,read,write,fifo_fn,strobe,delay_fn,r42=r42)
  def probe(ch,cmd,fast=False):
   u=d.machine(bytes(image),B+0x2000)
   u.mem_map(0x48000000,0x1000)
